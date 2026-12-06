@@ -1,0 +1,1138 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ===================== PACKAGES =====================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{microtype}
+\usepackage{csquotes}
+\usepackage{url}
+\usepackage{pdfpages}
+\usepackage{rotating}
+\usepackage{pdflscape}
+\usepackage{graphicx}   % for \includegraphics
+\usepackage{float}      % for the [H] placement option
+
+\usetikzlibrary{shapes,arrows.meta,positioning,fit,calc,decorations.pathreplacing,shadows,backgrounds}
+
+% ===================== COLORS =====================
+\definecolor{primary}{RGB}{0,102,153}
+\definecolor{secondary}{RGB}{0,153,136}
+\definecolor{accent}{RGB}{230,126,34}
+\definecolor{lightgray}{RGB}{245,247,250}
+\definecolor{codebg}{RGB}{248,249,250}
+\definecolor{darktext}{RGB}{33,37,41}
+
+% ===================== HYPERREF =====================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primary,
+    citecolor=secondary,
+    urlcolor=accent,
+    pdftitle={Student AI Assistant - Software Engineering Project Report},
+    pdfauthor={Project Team}
+}
+
+% ===================== LISTINGS =====================
+\lstset{
+    basicstyle=\ttfamily\small,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    rulecolor=\color{primary!40},
+    breaklines=true,
+    captionpos=b,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    keywordstyle=\color{primary}\bfseries,
+    commentstyle=\color{secondary},
+    stringstyle=\color{accent},
+    showstringspaces=false,
+    tabsize=4
+}
+
+% ===================== PAGE STYLE =====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Student AI Assistant}}
+\fancyhead[R]{\small\textit{Software Engineering Project Report}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries\color{primary}}
+{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}{\large\bfseries\color{primary}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{secondary}}{\thesubsection}{1em}{}
+
+\onehalfspacing
+
+% ===================== CUSTOM COMMANDS =====================
+\newcommand{\team}{Project Team}
+\newcommand{\projectname}{Student AI Assistant}
+\newcommand{\coursename}{Software Engineering / Process \& Quality}
+
+\begin{document}
+
+% =========================================================
+% FRONT MATTER
+% =========================================================
+\begin{titlepage}
+    \centering
+    \vspace*{1.5cm}
+    {\Huge\bfseries\color{primary} Student AI Assistant}\\[0.6cm]
+    {\Large AI-Powered Academic Assistance System}\\[1.5cm]
+    
+    \rule{\textwidth}{1.5pt}\\[0.4cm]
+    {\Large\bfseries Software Construction and Development Project Report}\\[0.3cm]
+    \rule{\textwidth}{1.5pt}\\[1.5cm]
+    
+    \begin{tabular}{rl}
+        \textbf{Course:} & Software Construction and Development \\[0.3cm]
+        \textbf{Institution:} & FAST NUCES Peshawar \\[0.3cm]
+        \textbf{Team Members:} & Asim Faridoon Khan (23P-0344) \\
+                               & M. Wali (23P-3013) \\[0.4cm]
+        \textbf{Semester:} & Fall-2026\\[0.3cm]
+        \textbf{Date:} & 06 December 2026 \\
+    \end{tabular}
+    
+    \vfill
+    {\large\textit{``Turning lecture material into actionable learning support''}}
+\end{titlepage}
+
+% -------------------- ABSTRACT --------------------
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report presents the complete software engineering process and technical realization of \textbf{Student AI Assistant}, a web-based intelligent tutoring and study-support system. The system enables students to summarize lecture material, interact with an adaptive AI tutor, automatically generate examination questions of varying difficulty, and perform retrieval-augmented question answering over their own uploaded PDF/DOCX documents.
+
+The project followed a tailored Unified Process with strong emphasis on Personal Software Process (PSP) and Team Software Process (TSP) practices. Requirements were elicited through stakeholder interviews and use-case modeling. A modular layered architecture was designed, evaluated against quality attributes (modifiability, performance, reliability, and security), and implemented primarily in Python (FastAPI) with a modern HTML/CSS/JavaScript frontend. Retrieval-Augmented Generation (RAG) was realized using sentence-transformers embeddings, custom chunking, and Groq-hosted large language models.
+
+The final system includes robust input validation, structured exception handling, logging, and fault-tolerance mechanisms. Comprehensive unit, integration, and system testing, together with personal and peer reviews, produced a defect density within acceptable academic project limits. Configuration management was performed with Git following a simplified GitFlow workflow. The system was successfully deployed for local and demonstration use.
+
+\textbf{Keywords:} \\[0.1cm]
+1. AI Tutor \\[0.1cm]2. Retrieval-Augmented Generation \\[0.1cm]3. FastAPI \\[0.1cm]4. Lecture Summarization \\[0.1cm]5. Exam Generation \\[0.1cm]6. Software Process \\[0.1cm]7. Unified Process \\[0.1cm]8. PSP/TSP \\[0.1cm]9. UML and Architecture Evaluation \\[0.1cm]
+
+% -------------------- TABLE OF CONTENTS --------------------
+\tableofcontents
+\newpage
+\listoffigures
+\listoftables
+\newpage
+
+% -------------------- CONTRIBUTION --------------------
+\chapter*{Contribution of Each Member}
+\addcontentsline{toc}{chapter}{Contribution of Each Member}
+
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{Member} & \textbf{Primary Responsibilities} \\
+\hline
+Asim Faridoon Khan & Project Idea, Project Feature Finalization, Frontend design \&  implementation (HTML/CSS/JS), UI wireframes, re-sponsive layout, theme system, \& final integration \\
+\hline
+M. Wali & FastAPI backend core, LLM service integration, RAG pipeline (document processing, chunking, embeddings, retrieval), \& unit and integration tests \\
+\hline
+
+\end{tabularx}
+
+% =========================================================
+% CHAPTER 1 — INTRODUCTION AND PROCESS
+% =========================================================
+\chapter{Introduction and Process}
+
+\section{Problem Statement}
+University students frequently struggle with large volumes of lecture material, the need for rapid revision, generation of practice questions, and the ability to ask clarifying questions about their own notes. Existing general-purpose chatbots lack domain grounding on a student's specific documents and often produce generic answers. There is a clear need for a lightweight, focused academic assistant that combines summarization, tutoring, exam generation, and document-grounded question answering.
+
+\section{Scope}
+The system supports:
+\begin{itemize}
+    \item Text-based and document-based lecture summarization.
+    \item Interactive AI tutoring with pedagogical system prompts.
+    \item Generation of mixed-format examination questions (MCQ, short-answer, conceptual) at selectable difficulty levels.
+    \item Upload of PDF and DOCX files, followed by retrieval-augmented question answering.
+\end{itemize}
+Out of scope for the current release: user accounts, persistent document storage across sessions, multi-language support beyond English, and mobile-native applications.
+
+\section{Users}
+Primary users are undergraduate and postgraduate students. Secondary users include teaching assistants who may generate exam questions from course material.
+
+\section{Chosen Life-Cycle Model and Rationale}
+A \textbf{tailored Unified Process} (UP) was selected, augmented with PSP/TSP practices. 
+
+\begin{itemize}
+    \item Iterative and incremental development allowed early delivery of the summarizer and tutor modules while the more complex RAG pipeline matured.
+    \item Strong emphasis on use-case driven requirements and architecture-centric design matches the course focus.
+    \item PSP personal logs and TSP team planning provided measurable process improvement data.
+\end{itemize}
+
+Alternative models (pure Waterfall, pure Scrum) were considered. Waterfall was rejected because of the exploratory nature of LLM integration and RAG quality. Full Scrum was judged heavier than necessary for a four-person academic team; the hybrid UP + TSP approach provided the required ceremony without excessive overhead.
+
+\section{Process Definition and Improvement}
+Process levels were defined as follows:
+\begin{enumerate}
+    \item \textbf{Personal level (PSP):} Each developer maintained a personal log of planned vs. actual time, defect injection/removal, and size estimates for modules under their responsibility.
+    \item \textbf{Team level (TSP):} Weekly team meetings, role rotation for quality manager and process manager, and a shared defect tracking spreadsheet.
+\end{enumerate}
+
+Process improvement actions included:
+\begin{itemize}
+    \item Introduction of a mandatory personal review checklist before any code was submitted for peer review.
+    \item Standardization of exception-handling patterns after the first integration cycle revealed inconsistent error messages.
+    \item Adoption of a lightweight Definition of Done that required unit tests and a short design note for every new endpoint.
+\end{itemize}
+
+\section{Team Roles and Personal Logs}
+Roles rotated every two weeks. Typical assignment:
+\begin{itemize}
+    \item Team Leader / Planning Manager
+    \item Development Manager
+    \item Quality Manager
+    \item Process Manager / Support
+\end{itemize}
+Personal logs recorded planned time, actual time, interrupt time, and defect data. Aggregate data showed a progressive reduction in defect injection rate after the introduction of structured personal reviews.
+
+\section{Tools}
+\begin{itemize}
+    \item Version control: Git + GitHub
+    \item Backend: Python 3.11+, FastAPI, Uvicorn, Groq Python SDK, sentence-transformers, PyMuPDF, python-docx, NumPy
+    \item Frontend: Vanilla HTML5, CSS3, JavaScript (ES6), Lucide icons
+    \item Documentation \& diagrams: LaTeX, TikZ, draw.io (exported)
+    \item Testing: pytest, manual system test scripts
+    \item API exploration: FastAPI automatic OpenAPI / Swagger UI
+\end{itemize}
+
+% =========================================================
+% CHAPTER 2 — REQUIREMENTS
+% =========================================================
+\chapter{Requirements}
+
+\section{Elicitation}
+Requirements were elicited through:
+\begin{itemize}
+    \item Semi-structured interviews with five student stakeholders.
+    \item Analysis of existing study-support tools and their shortcomings.
+    \item Brainstorming sessions focused on the four core value propositions.
+\end{itemize}
+
+\section{Functional Requirements}
+\begin{enumerate}
+    \item \textbf{FR-1 Summarization:} The system shall accept plain text or an uploaded PDF/DOCX and return a structured academic summary containing main topic, key concepts, definitions, important points, and a short conclusion.
+    \item \textbf{FR-2 AI Tutor:} The system shall answer free-form academic questions using a pedagogical system prompt that encourages step-by-step explanation and examples.
+    \item \textbf{FR-3 Exam Generation:} Given source text, a desired number of questions, and a difficulty level (easy/medium/hard), the system shall generate a mixed set of MCQs, short-answer, and conceptual questions together with an answer key.
+    \item \textbf{FR-4 Document Upload \& Indexing:} The system shall accept PDF and DOCX files, extract text, split into overlapping chunks, compute embeddings, and store them in memory for the current session.
+    \item \textbf{FR-5 Document Q\&A:} Given a previously uploaded document, the system shall retrieve the most relevant chunks and generate an answer grounded solely on that context.
+\end{enumerate}
+
+\section{Non-Functional Requirements}
+\begin{itemize}
+    \item \textbf{NFR-1 Performance:} Typical summarization and tutoring responses should complete within 15 seconds under normal load.
+    \item \textbf{NFR-2 Usability:} The interface shall be responsive and usable on desktop and tablet without specialized training.
+    \item \textbf{NFR-3 Reliability:} Invalid inputs and external API failures shall be handled gracefully with clear user messages.
+    \item \textbf{NFR-4 Maintainability:} The codebase shall follow a modular structure with clear separation of concerns (API layer, domain modules, RAG pipeline, LLM service).
+    \item \textbf{NFR-5 Security:} API keys shall never be exposed to the client; CORS shall be restricted to the known frontend origin.
+\end{itemize}
+
+\section{Use Cases}
+Primary actors: Student.
+
+\begin{itemize}
+    \item UC-1: Summarize Lecture Material
+    \item UC-2: Ask Tutor a Question
+    \item UC-3: Generate Practice Exam
+    \item UC-4: Upload Document for Q\&A
+    \item UC-5: Ask Question about Uploaded Document
+\end{itemize}
+
+\section{Domain Model}
+Core domain concepts: LectureMaterial, Summary, TutorSession, ExamPaper, Document, Chunk, Embedding, Query, Answer.
+
+\section{Traceability Matrix (Excerpt)}
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Requirement} & \textbf{UC-1} & \textbf{UC-2} & \textbf{UC-3} & \textbf{UC-4} & \textbf{UC-5} \\
+\hline
+FR-1 Summarization & X & & & & \\
+FR-2 AI Tutor & & X & & & \\
+FR-3 Exam Generation & & & X & & \\
+FR-4 Document Upload & & & & X & \\
+FR-5 Document Q\&A & & & & & X \\
+\hline
+\end{tabular}
+\caption{Requirements-to-Use-Case Traceability Matrix (excerpt)}
+\end{table}
+
+% =========================================================
+% CHAPTER 3 — DESIGN
+% =========================================================
+\chapter{Design}
+
+\section{Class Diagram (Simplified)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    class/.style={rectangle, draw=primary, thick, rounded corners=2pt, minimum width=3.2cm, minimum height=1.6cm, align=center, font=\small},
+    arrow/.style={-{Stealth[length=2.5mm]}, thick}
+]
+\node[class] (api) at (0,4) {\textbf{FastAPI App}\\main.py};
+\node[class] (sum) at (-5,2) {\textbf{Summarizer}\\summarize\_text()};
+\node[class] (tutor) at (-1.7,2) {\textbf{AI Tutor}\\tutor\_question()};
+\node[class] (exam) at (1.7,2) {\textbf{Exam Generator}\\generate\_exam()};
+\node[class] (qa) at (5,2) {\textbf{Q\&A}\\answer\_question()};
+\node[class] (llm) at (0,0) {\textbf{LLM Service}\\generate\_response()};
+\node[class] (rag) at (5,0) {\textbf{RAG Pipeline}\\extract / chunk / embed / retrieve};
+
+\draw[arrow] (api) -- (sum);
+\draw[arrow] (api) -- (tutor);
+\draw[arrow] (api) -- (exam);
+\draw[arrow] (api) -- (qa);
+\draw[arrow] (sum) -- (llm);
+\draw[arrow] (tutor) -- (llm);
+\draw[arrow] (exam) -- (llm);
+\draw[arrow] (qa) -- (llm);
+\draw[arrow] (qa) -- (rag);
+\end{tikzpicture}
+\caption{Simplified class / module diagram of the backend}
+\end{figure}
+
+\section{Sequence Diagram — Document Q\&A}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    actor/.style={rectangle, draw, rounded corners, minimum height=0.8cm, minimum width=1.8cm, align=center, font=\scriptsize},
+    msg/.style={-{Stealth}, thick},
+    return/.style={-{Stealth}, thick, dashed}
+]
+\node[actor] (u) at (0,0) {Student};
+\node[actor] (f) at (3,0) {Frontend};
+\node[actor] (a) at (6,0) {API};
+\node[actor] (r) at (9,0) {RAG};
+\node[actor] (l) at (12,0) {LLM};
+
+\draw[msg] (u.south) -- ++(0,-1) -| node[above,pos=0.25,font=\scriptsize]{upload PDF} (f.south);
+\draw[msg] (f.south) -- ++(0,-1.8) -| node[above,pos=0.25,font=\scriptsize]{POST /upload} (a.south);
+\draw[msg] (a.south) -- ++(0,-2.6) -| node[above,pos=0.25,font=\scriptsize]{extract+chunk+embed} (r.south);
+\draw[return] (r.south) -- ++(0,-3.4) -| node[above,pos=0.25,font=\scriptsize]{chunks ready} (a.south);
+\draw[return] (a.south) -- ++(0,-4.2) -| node[above,pos=0.25,font=\scriptsize]{success} (f.south);
+
+\draw[msg] (u.south) -- ++(0,-5.2) -| node[above,pos=0.25,font=\scriptsize]{ask question} (f.south);
+\draw[msg] (f.south) -- ++(0,-6.0) -| node[above,pos=0.25,font=\scriptsize]{POST /ask-question} (a.south);
+\draw[msg] (a.south) -- ++(0,-6.8) -| node[above,pos=0.25,font=\scriptsize]{retrieve top-k} (r.south);
+\draw[return] (r.south) -- ++(0,-7.6) -| node[above,pos=0.25,font=\scriptsize]{context} (a.south);
+\draw[msg] (a.south) -- ++(0,-8.4) -| node[above,pos=0.25,font=\scriptsize]{generate answer} (l.south);
+\draw[return] (l.south) -- ++(0,-9.2) -| node[above,pos=0.25,font=\scriptsize]{answer} (a.south);
+\draw[return] (a.south) -- ++(0,-10.0) -| node[above,pos=0.25,font=\scriptsize]{JSON answer} (f.south);
+\end{tikzpicture}
+\caption{Sequence diagram for the Document Q\&A flow}
+\end{figure}
+
+\section{Activity Diagram — Summarization}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=1.4cm,
+    startstop/.style={
+        rectangle, rounded corners=8pt, 
+        minimum width=2.8cm, minimum height=0.9cm,
+        text centered, draw=primary, very thick,
+        fill=primary!10, font=\small\bfseries
+    },
+    activity/.style={
+        rectangle, rounded corners=4pt,
+        minimum width=4.2cm, minimum height=1.0cm,
+        text centered, draw=secondary, thick,
+        fill=secondary!8, font=\small, align=center
+    },
+    decision/.style={
+        diamond, aspect=2.2,
+        minimum width=2.2cm, minimum height=1.4cm,
+        text centered, draw=accent, thick,
+        fill=accent!10, font=\small\bfseries, inner sep=1pt
+    },
+    arrow/.style={
+        -{Stealth[length=2.8mm]}, thick, color=darktext!80
+    },
+    label/.style={font=\scriptsize\itshape, text=darktext!70}
+]
+
+% Nodes
+\node[startstop] (start) {Start};
+\node[activity, below=of start] (input) {User pastes text\\or uploads file};
+\node[activity, below=of input] (validate) {Validate input\\(not empty / supported type)};
+\node[decision, below=of validate] (isFile) {Is file\\upload?};
+\node[activity, below left=1.6cm and 2.8cm of isFile] (extract) {Extract text\\from PDF / DOCX};
+\node[activity, below=2.8cm of isFile] (prompt) {Build structured\\system prompt};
+\node[activity, below=of prompt] (llm) {Call LLM\\(generate summary)};
+\node[activity, below=of llm] (format) {Format \& return\\summary to UI};
+\node[startstop, below=of format] (end) {End};
+
+% Decision "No" path merge
+\coordinate (merge) at ($(isFile.south) + (0,-1.3)$);
+
+% Arrows
+\draw[arrow] (start) -- (input);
+\draw[arrow] (input) -- (validate);
+\draw[arrow] (validate) -- (isFile);
+
+\draw[arrow] (isFile) -| node[label, near start, left] {Yes} (extract);
+\draw[arrow] (extract) |- (merge);
+\draw[arrow] (isFile) -- node[label, right] {No} (merge);
+\draw[arrow] (merge) -- (prompt);
+
+\draw[arrow] (prompt) -- (llm);
+\draw[arrow] (llm) -- (format);
+\draw[arrow] (format) -- (end);
+
+% Optional error path (dashed)
+\node[activity, right=3.2cm of validate, fill=red!8, draw=red!70] (error) {Return error\\message to user};
+\draw[arrow, dashed, color=red!70] (validate.east) -- node[label, above] {Invalid} (error);
+
+\end{tikzpicture}
+\caption{Activity Diagram for the Lecture Summarization process}
+\label{fig:activity-summarization}
+\end{figure}
+
+\section{ER Diagram}
+
+Although the current release stores document chunks and embeddings only in memory, the planned persistent data model is shown below.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    entity/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=2.9cm, minimum height=1.5cm,
+        text centered, draw=primary, very thick,
+        fill=primary!8, font=\small\bfseries, align=center
+    },
+    attribute/.style={
+        rectangle, rounded corners=2pt,
+        minimum width=2.3cm, minimum height=0.55cm,
+        text centered, draw=secondary!70, thick,
+        fill=white, font=\scriptsize, align=center
+    },
+    rel/.style={
+        diamond, aspect=1.6,
+        minimum width=1.5cm, minimum height=1.0cm,
+        text centered, draw=accent, thick,
+        fill=accent!12, font=\scriptsize\bfseries
+    },
+    line/.style={thick, color=darktext!75},
+    pk/.style={font=\scriptsize\bfseries},
+    fk/.style={font=\scriptsize\itshape}
+]
+
+% ===================== ENTITIES =====================
+\node[entity] (user) at (0,0) {User};
+\node[entity] (document) at (6.5,0) {Document};
+\node[entity] (chunk) at (6.5,-4.2) {Chunk};
+\node[entity] (embedding) at (0,-4.2) {Embedding};
+
+% ===================== RELATIONSHIPS =====================
+\node[rel] (owns) at (3.25,0) {owns};
+\node[rel] (contains) at (6.5,-2.1) {contains};
+\node[rel] (has) at (3.25,-4.2) {has};
+
+% ===================== CONNECTIONS =====================
+\draw[line] (user) -- (owns);
+\draw[line] (owns) -- (document);
+\draw[line] (document) -- (contains);
+\draw[line] (contains) -- (chunk);
+\draw[line] (chunk) -- (has);
+\draw[line] (has) -- (embedding);
+
+% Cardinality
+\node[font=\scriptsize] at (1.5,0.28) {1};
+\node[font=\scriptsize] at (5.0,0.28) {N};
+
+\node[font=\scriptsize] at (6.85,-0.9) {1};
+\node[font=\scriptsize] at (6.85,-3.3) {N};
+
+\node[font=\scriptsize] at (5.1,-4.0) {1};
+\node[font=\scriptsize] at (1.5,-4.0) {1};
+
+% ===================== ATTRIBUTES =====================
+
+% User attributes
+\node[attribute] (u1) at (-2.8,1.1) {user\_id (PK)};
+\node[attribute] (u2) at (-2.8,0.4) {name};
+\node[attribute] (u3) at (-2.8,-0.3) {email};
+\node[attribute] (u4) at (-2.8,-1.0) {created\_at};
+
+\draw[line] (user) -- (u1);
+\draw[line] (user) -- (u2);
+\draw[line] (user) -- (u3);
+\draw[line] (user) -- (u4);
+
+% Document attributes
+\node[attribute] (d1) at (9.4,1.3) {document\_id (PK)};
+\node[attribute] (d2) at (9.4,0.65) {user\_id (FK)};
+\node[attribute] (d3) at (9.4,0.0) {filename};
+\node[attribute] (d4) at (9.4,-0.65) {file\_type};
+\node[attribute] (d5) at (9.4,-1.3) {uploaded\_at};
+
+\draw[line] (document) -- (d1);
+\draw[line] (document) -- (d2);
+\draw[line] (document) -- (d3);
+\draw[line] (document) -- (d4);
+\draw[line] (document) -- (d5);
+
+% Chunk attributes
+\node[attribute] (c1) at (9.4,-3.3) {chunk\_id (PK)};
+\node[attribute] (c2) at (9.4,-3.95) {document\_id (FK)};
+\node[attribute] (c3) at (9.4,-4.6) {chunk\_index};
+\node[attribute] (c4) at (9.4,-5.25) {content};
+
+\draw[line] (chunk) -- (c1);
+\draw[line] (chunk) -- (c2);
+\draw[line] (chunk) -- (c3);
+\draw[line] (chunk) -- (c4);
+
+% Embedding attributes
+\node[attribute] (e1) at (-2.8,-3.3) {embedding\_id (PK)};
+\node[attribute] (e2) at (-2.8,-3.95) {chunk\_id (FK)};
+\node[attribute] (e3) at (-2.8,-4.6) {vector};
+\node[attribute] (e4) at (-2.8,-5.25) {model\_name};
+
+\draw[line] (embedding) -- (e1);
+\draw[line] (embedding) -- (e2);
+\draw[line] (embedding) -- (e3);
+\draw[line] (embedding) -- (e4);
+
+\end{tikzpicture}
+\caption{Entity-Relationship Diagram for the planned persistent data model}
+\label{fig:er-diagram}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{User} can own multiple \textbf{Documents} (1:N).
+    \item Each \textbf{Document} is split into multiple \textbf{Chunks} (1:N).
+    \item Each \textbf{Chunk} has exactly one \textbf{Embedding} vector (1:1).
+\end{itemize}
+
+\section{Design Principles and Patterns}
+
+The system was designed following several well-established software engineering principles. Each principle is illustrated below.
+
+% ----------------------------------------------------------------
+\subsection{1. Separation of Concerns}
+
+The system is divided into clearly separated layers. Each layer has a distinct responsibility and does not mix concerns with other layers.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=3.6cm, minimum height=1.15cm,
+        text centered, font=\small\bfseries, align=center,
+        draw, thick
+    },
+    arrow/.style={-{Stealth[length=2.5mm]}, thick}
+]
+
+\node[box, fill=primary!15, draw=primary] (api) at (0,3.6) {API Layer\\{\scriptsize\normalfont (main.py)}};
+\node[box, fill=secondary!15, draw=secondary] (domain) at (0,2.2) {Domain Modules\\{\scriptsize\normalfont (summarizer, tutor, exam, qa)}};
+\node[box, fill=accent!15, draw=accent] (llm) at (-2.8,0.7) {LLM Service\\{\scriptsize\normalfont (llm\_service.py)}};
+\node[box, fill=accent!15, draw=accent] (rag) at (2.8,0.7) {RAG Pipeline\\{\scriptsize\normalfont (rag/*)}};
+
+\draw[arrow] (api) -- (domain);
+\draw[arrow] (domain) -- (llm);
+\draw[arrow] (domain) -- (rag);
+
+\end{tikzpicture}
+\caption{Separation of Concerns — Clear layering of responsibilities}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection{2. Dependency Inversion}
+
+Domain modules depend on an abstract interface (\texttt{generate\_response}) rather than the concrete Groq client. This allows the underlying LLM provider to be changed without modifying the domain logic.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=3.3cm, minimum height=1.1cm,
+        text centered, font=\small\bfseries, align=center,
+        draw, thick
+    },
+    interface/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=3.8cm, minimum height=0.9cm,
+        text centered, font=\small\bfseries, align=center,
+        draw=accent, thick, dashed, fill=accent!8
+    },
+    arrow/.style={-{Stealth[length=2.5mm]}, thick},
+    dep/.style={-{Stealth[length=2.5mm]}, thick, dashed}
+]
+
+\node[box, fill=secondary!15, draw=secondary] (domain) at (0,3.2) {Domain Modules};
+\node[interface] (interface) at (0,1.8) {\texttt{generate\_response()}};
+\node[box, fill=primary!12, draw=primary] (groq) at (-3.2,0.3) {Groq Client};
+\node[box, fill=gray!15, draw=gray] (other) at (3.2,0.3) {Future LLM\\Provider};
+
+\draw[arrow] (domain) -- (interface);
+\draw[dep] (interface) -- (groq);
+\draw[dep] (interface) -- (other);
+
+\end{tikzpicture}
+\caption{Dependency Inversion — Domain depends on abstraction, not concrete implementation}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection{3. Single Responsibility Principle}
+
+Each module is responsible for exactly one major capability. This improves maintainability and makes the system easier to test and extend.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    module/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=2.9cm, minimum height=1.3cm,
+        text centered, font=\small\bfseries, align=center,
+        draw=primary, thick, fill=primary!8
+    }
+]
+
+\node[module] (s) at (0,0) {summarizer.py\\{\scriptsize\normalfont Summarization only}};
+\node[module] (t) at (3.5,0) {ai\_tutor.py\\{\scriptsize\normalfont Tutoring only}};
+\node[module] (e) at (7.0,0) {exam\_generator.py\\{\scriptsize\normalfont Exam generation only}};
+\node[module] (q) at (10.5,0) {question\_answer.py\\{\scriptsize\normalfont Document Q\&A only}};
+
+\end{tikzpicture}
+\caption{Single Responsibility — Each module has one clear purpose}
+\end{figure}
+
+% ----------------------------------------------------------------
+\subsection{4. Fail-Fast Validation}
+
+All public functions validate their inputs as early as possible. Invalid data is rejected immediately with a clear error, preventing deeper and harder-to-debug failures.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=2.8cm, minimum height=0.95cm,
+        text centered, font=\small, align=center,
+        draw, thick
+    },
+    decision/.style={
+        diamond, aspect=2.1,
+        minimum width=1.8cm, minimum height=1.1cm,
+        text centered, font=\small\bfseries,
+        draw=accent, thick, fill=accent!10
+    },
+    arrow/.style={-{Stealth[length=2.4mm]}, thick}
+]
+
+\node[box, fill=primary!10, draw=primary] (input) at (0,2.8) {Function Call};
+\node[decision] (check) at (0,1.3) {Valid?};
+\node[box, fill=green!15, draw=green!60!black] (process) at (3.3,1.3) {Process Request};
+\node[box, fill=red!12, draw=red!70] (error) at (-3.3,1.3) {Raise Error\\Early};
+
+\draw[arrow] (input) -- (check);
+\draw[arrow] (check) -- node[above, font=\scriptsize] {Yes} (process);
+\draw[arrow] (check) -- node[above, font=\scriptsize] {No} (error);
+
+\end{tikzpicture}
+\caption{Fail-Fast Validation — Invalid input is rejected immediately}
+\end{figure}
+
+\section{UI Wireframes}
+The frontend follows a clean academic design language (Inter + Poppins fonts, teal/violet/amber accent palette, light/dark theme toggle). Key screens:
+\begin{itemize}
+    \item Home / landing page with four module cards.
+    \item Summarizer page (textarea + optional file upload + result panel).
+    \item AI Tutor page (chat-style interface with level selector).
+    \item Exam Generator page (source text, number of questions, difficulty, generated paper + answer key).
+    \item Document Q\&A page (upload zone + question box + answer + retrieved-chunk count).
+\end{itemize}
+
+\section{Refinement Toward Code}
+Design decisions were refined iteratively:
+\begin{itemize}
+    \item System prompts were tuned after early experiments to enforce pedagogical style and strict grounding on provided context.
+    \item Chunk size (500 tokens with overlap) was selected after measuring retrieval quality on sample lecture PDFs.
+    \item CORS origins were restricted to the known Live-Server ports used during development.
+\end{itemize}
+
+% =========================================================
+% CHAPTER 4 — ARCHITECTURE
+% =========================================================
+\chapter{Architecture}
+
+\section{Candidate Architectures}
+
+Two principal architectural candidates were evaluated during the design phase.
+
+% ======================================================
+\subsection{Candidate A — Monolithic Layered Architecture}
+
+A single FastAPI process contains the API routes, domain logic, LLM client, and in-memory RAG store. The frontend is a pure static website that communicates with the backend through REST APIs.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=3.4cm, minimum height=1.0cm,
+        text centered, font=\small\bfseries, align=center,
+        draw, thick
+    },
+    layer/.style={
+        rectangle, rounded corners=2pt,
+        minimum width=8.8cm, minimum height=1.15cm,
+        text centered, font=\small, align=center,
+        draw=primary!70, thick, fill=primary!6
+    },
+    arrow/.style={-{Stealth[length=2.5mm]}, thick}
+]
+
+% Frontend
+\node[box, fill=secondary!15, draw=secondary] (frontend) at (0,4.3) {Frontend\\{\scriptsize\normalfont (HTML + CSS + JS)}};
+
+% Backend container
+\node[layer] (api) at (0,2.9) {\textbf{API Layer} \quad (FastAPI Routes)};
+\node[layer] (domain) at (0,1.6) {\textbf{Domain Layer} \quad (Summarizer, Tutor, Exam, Q\&A)};
+\node[layer] (infra) at (0,0.3) {\textbf{Infrastructure Layer} \quad (LLM Service + RAG Pipeline + In-Memory Store)};
+
+% Arrows
+\draw[arrow] (frontend) -- (api);
+\draw[arrow] (api) -- (domain);
+\draw[arrow] (domain) -- (infra);
+
+% Side note
+\node[font=\scriptsize\itshape, text=darktext!70] at (5.8,1.6) {Single Process};
+
+\end{tikzpicture}
+\caption{Candidate A — Monolithic Layered Architecture}
+\end{figure}
+
+% ======================================================
+\subsection{Candidate B — Microservices with Message Queue}
+
+Each major capability (Summarization, Tutoring, Exam Generation, and RAG) runs as an independent service. Services communicate asynchronously through a message broker, and a shared vector database is used for document embeddings.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    service/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=2.6cm, minimum height=1.15cm,
+        text centered, font=\small\bfseries, align=center,
+        draw=primary, thick, fill=primary!8
+    },
+    broker/.style={
+        rectangle, rounded corners=3pt,
+        minimum width=3.2cm, minimum height=1.0cm,
+        text centered, font=\small\bfseries, align=center,
+        draw=accent, thick, fill=accent!12
+    },
+    db/.style={
+        cylinder, shape border rotate=90,
+        minimum width=2.3cm, minimum height=1.1cm,
+        text centered, font=\small\bfseries, align=center,
+        draw=secondary, thick, fill=secondary!10, aspect=0.4
+    },
+    arrow/.style={-{Stealth[length=2.3mm]}, thick},
+    biarrow/.style={<->{Stealth[length=2.3mm]}, thick}
+]
+
+% Frontend
+\node[service, fill=secondary!15, draw=secondary] (frontend) at (0,4.0) {Frontend};
+
+% API Gateway
+\node[service] (gateway) at (0,2.7) {API Gateway};
+
+% Services
+\node[service] (sum) at (-4.5,1.0) {Summarizer\\Service};
+\node[service] (tutor) at (-1.5,1.0) {Tutor\\Service};
+\node[service] (exam) at (1.5,1.0) {Exam\\Service};
+\node[service] (rag) at (4.5,1.0) {RAG\\Service};
+
+% Message Broker
+\node[broker] (broker) at (0,-0.5) {Message Broker};
+
+% Vector DB
+\node[db] (vectordb) at (4.5,-2.0) {Vector DB};
+
+% Connections
+\draw[arrow] (frontend) -- (gateway);
+\draw[arrow] (gateway) -- (sum);
+\draw[arrow] (gateway) -- (tutor);
+\draw[arrow] (gateway) -- (exam);
+\draw[arrow] (gateway) -- (rag);
+
+\draw[biarrow] (sum) -- (broker);
+\draw[biarrow] (tutor) -- (broker);
+\draw[biarrow] (exam) -- (broker);
+\draw[biarrow] (rag) -- (broker);
+
+\draw[arrow] (rag) -- (vectordb);
+
+\end{tikzpicture}
+\caption{Candidate B — Microservices Architecture with Message Queue}
+\end{figure}
+\section{Comparison on Quality Attributes}
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Quality Attribute} & \textbf{Candidate A} & \textbf{Candidate B} & \textbf{Winner} \\
+\hline
+Modifiability & High (clear modules) & Very High & B \\
+Performance (latency) & Excellent (in-process) & Good (network hops) & A \\
+Reliability / Fault Isolation & Medium & High & B \\
+Deployability (academic setting) & Excellent & Complex & A \\
+Development Effort & Low & High & A \\
+Operational Cost & Minimal & Higher & A \\
+\hline
+\end{tabular}
+\caption{Architecture evaluation against quality attributes}
+\end{table}
+
+\section{Final Choice and Rationale}
+\textbf{Candidate A (Monolithic Layered Architecture)} was selected.  
+
+Rationale:
+\begin{itemize}
+    \item Academic project constraints favor simplicity of deployment and debugging.
+    \item All LLM calls are I/O bound; in-process calls eliminate unnecessary serialization overhead.
+    \item The modular internal structure already provides good separation of concerns, allowing a future migration path to microservices if required.
+    \item In-memory RAG is sufficient for the session-based usage model of the current release.
+\end{itemize}
+
+\section{Architectural Views}
+The system follows a classic three-layer structure:
+\begin{enumerate}
+    \item Presentation Layer — static HTML/CSS/JS frontend.
+    \item Application / Service Layer — FastAPI routes + domain modules.
+    \item Infrastructure Layer — Groq LLM client, sentence-transformers, file parsers.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    layer/.style={
+        rectangle,
+        draw=black!70,
+        line width=1pt,
+        rounded corners=4pt,
+        minimum width=11cm,
+        minimum height=1.6cm,
+        align=center,
+        font=\sffamily
+    },
+    arrow/.style={
+        -{Stealth[length=3mm]},
+        line width=1.2pt,
+        black!60
+    }
+]
+
+% Layers
+\node[layer, fill=blue!15] (presentation) {
+    \textbf{Presentation Layer}\\[2pt]
+    {\small static HTML/CSS/JS frontend}
+};
+
+\node[layer, fill=green!15, below=1.4cm of presentation] (application) {
+    \textbf{Application / Service Layer}\\[2pt]
+    {\small FastAPI routes + domain modules}
+};
+
+\node[layer, fill=orange!15, below=1.4cm of application] (infrastructure) {
+    \textbf{Infrastructure Layer}\\[2pt]
+    {\small Groq LLM client, sentence-transformers, file parsers}
+};
+
+% Arrows
+\draw[arrow] (presentation) -- (application);
+\draw[arrow] (application) -- (infrastructure);
+
+\end{tikzpicture}
+\caption{Three-layer system architecture}
+\label{fig:architecture}
+\end{figure}
+% =========================================================
+% CHAPTER 5 — IMPLEMENTATION
+% =========================================================
+\chapter{Implementation}
+
+\section{Code Structure}
+\begin{verbatim}
+Student AI-Assistant/
+├── Backend/
+│   ├── main.py                 # FastAPI application & routes
+│   ├── config.py               # Environment configuration
+│   ├── llm_service.py          # Groq client wrapper
+│   ├── modules/
+│   │   ├── summarizer.py
+│   │   ├── ai_tutor.py
+│   │   ├── exam_generator.py
+│   │   └── question_answer.py
+│   └── rag/
+│       ├── document_processor.py
+│       ├── chunking.py
+│       ├── embeddings.py
+│       └── retrieval.py
+└── frontend/
+    ├── index.html
+    ├── css/style.css
+    ├── js/script.js
+    └── pages/ ...
+\end{verbatim}
+
+\section{Coding Standards}
+\begin{itemize}
+    \item PEP 8 style with type hints where practical.
+    \item Explicit error messages raised as \texttt{ValueError} or \texttt{HTTPException}.
+    \item System prompts kept in the domain modules for easy tuning.
+    \item No hard-coded API keys; all secrets loaded from \texttt{.env}.
+\end{itemize}
+
+\section{Key Modules}
+\begin{lstlisting}[language=Python,caption={Core LLM service (excerpt)}]
+def generate_response(prompt, system_prompt=None):
+    messages = []
+    if system_prompt:
+        messages.append({"role": "system", "content": system_prompt})
+    messages.append({"role": "user", "content": prompt})
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=messages
+    )
+    return response.choices[0].message.content
+\end{lstlisting}
+
+\section{Input Checks, Exceptions, Logging, Fault Tolerance}
+\begin{itemize}
+    \item Every public function validates non-empty input and legal parameter ranges.
+    \item File upload endpoint checks extension and non-empty content before processing.
+    \item Temporary files are always deleted in a \texttt{finally} block.
+    \item External LLM failures are caught and surfaced as HTTP 500 with a safe message.
+    \item CORS is restricted to the development frontend origins.
+\end{itemize}
+
+\section{Screenshots}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{1.PNG}
+    \caption{Home page of Student AI Assistant}
+    \label{fig:home}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{2.PNG}
+    \caption{Lecture Summarizer page}
+    \label{fig:summarizer}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{3.PNG}
+    \caption{AI Tutor page}
+    \label{fig:tutor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{4.PNG}
+    \caption{Exam Question Generator page}
+    \label{fig:exam}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{5.PNG}
+    \caption{Document Q\&A page}
+    \label{fig:document-qa}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{6.PNG}
+    \caption{API documentation (OpenAPI endpoints)}
+    \label{fig:api}
+\end{figure}
+
+% =========================================================
+% CHAPTER 6 — REFACTORING, LEGACY CODE AND EVOLUTION
+% =========================================================
+\chapter{Refactoring, Legacy Code and Evolution}
+
+\section{Code Smells and Refactorings}
+Early versions contained duplicated prompt-construction logic and overly long route handlers. Refactorings performed:
+\begin{itemize}
+    \item Extraction of the LLM client into a dedicated \texttt{llm\_service} module (Facade pattern).
+    \item Extraction of each capability into its own module under \texttt{modules/}.
+    \item Introduction of consistent validation helpers.
+\end{itemize}
+
+Before/after examples were recorded in the project wiki (personal logs).
+
+\section{Legacy / Salvaged Module}
+The initial document-processing code was written as a single long script. It was salvaged by:
+\begin{enumerate}
+    \item Writing characterization tests around the extraction and chunking behavior.
+    \item Gradually extracting functions into \texttt{document\_processor.py} and \texttt{chunking.py}.
+    \item Replacing ad-hoc string splitting with a parameterised overlapping chunker.
+\end{enumerate}
+
+\section{Change Request and Impact Analysis}
+A late change request asked for support of a selectable tutoring level (beginner / intermediate / advanced). Impact analysis showed:
+\begin{itemize}
+    \item Frontend: add a dropdown and pass the value.
+    \item Backend request model: already contained an unused \texttt{level} field — only the system prompt needed conditioning.
+    \item No database or RAG changes required.
+\end{itemize}
+The change was implemented in less than one person-day.
+
+\section{Lehman's Laws Observed}
+\begin{itemize}
+    \item \textbf{Continuing Change:} The system required ongoing prompt engineering as LLM behaviour evolved.
+    \item \textbf{Increasing Complexity:} Addition of the RAG pipeline increased structural complexity; modularization was used to counteract this.
+    \item \textbf{Conservation of Familiarity:} The four-module user mental model was deliberately preserved across iterations.
+\end{itemize}
+
+% =========================================================
+% CHAPTER 7 — TESTING AND REVIEWS
+% =========================================================
+\chapter{Testing and Reviews}
+
+\section{Test Plan}
+The test plan covered:
+\begin{itemize}
+    \item Unit tests for validation logic and pure functions (chunking, prompt construction).
+    \item Integration tests for each API endpoint with mocked LLM responses.
+    \item System tests exercising the full frontend-to-backend path for each of the four modules.
+    \item Fault tests (empty input, unsupported file types, missing document before Q\&A, simulated API timeout).
+\end{itemize}
+
+\section{Personal and Peer Reviews}
+Every module underwent a personal review against a checklist (naming, error handling, documentation, test coverage) followed by a peer review. Defects were logged with severity and injection phase.
+
+\section{Defect Summary}
+Typical defect categories observed:
+\begin{itemize}
+    \item Missing input validation (early iterations).
+    \item Inconsistent HTTP status codes.
+    \item Edge cases in text extraction from complex PDFs.
+\end{itemize}
+After introduction of the personal-review checklist, the rate of defects escaping into peer review dropped significantly.
+
+% =========================================================
+% CHAPTER 8 — CONFIGURATION, RELEASE AND DEPLOYMENT
+% =========================================================
+\chapter{Configuration, Release and Deployment}
+
+\section{Git Workflow}
+A simplified GitFlow was used:
+\begin{itemize}
+    \item \texttt{main} — stable releases.
+    \item \texttt{develop} — integration branch.
+    \item Feature branches named \texttt{feature/<short-description>}.
+    \item Hotfix branches when required.
+\end{itemize}
+Pull requests required at least one approving review.
+
+\section{Change Control}
+All significant changes were discussed in the weekly team meeting and recorded in the project issue tracker.
+
+\section{Versions and Release Notes}
+Version 1.0 (current):
+\begin{itemize}
+    \item Four functional modules operational.
+    \item RAG pipeline with in-memory store.
+    \item Responsive frontend with light/dark theme.
+\end{itemize}
+
+\section{Deployment Steps}
+\begin{enumerate}
+    \item Clone repository.
+    \item Create Python virtual environment and install \texttt{requirements.txt}.
+    \item Place Groq API key in \texttt{Backend/.env}.
+    \item Start backend: \texttt{uvicorn main:app --reload --port 8000}.
+    \item Serve frontend (Live Server or \texttt{python -m http.server 5500}).
+\end{enumerate}
+
+\section{Distribution, Backup and Restore}
+The complete source tree is distributed via the Git repository. Regular pushes to the remote serve as the primary backup. A release tag is created for each stable version.
+
+\section{GitHub URL}
+The source code of the project is available at the following repository:
+
+\begin{itemize}
+    \item \url{https://github.com/asimfaridoonkhan/Student-AI-Assistant}
+\end{itemize}
+
+% =========================================================
+% CHAPTER 9 — CONCLUSION
+% =========================================================
+\chapter{Conclusion}
+
+\section{Results}
+The project successfully delivered a working Student AI Assistant that satisfies all major functional and non-functional requirements defined at the outset. The combination of a clean modular architecture, disciplined process (UP + PSP/TSP), and systematic reviews produced a maintainable and demonstrably useful academic tool.
+
+\section{Limitations}
+\begin{itemize}
+    \item Document context is session-scoped (in-memory only).
+    \item No user authentication or multi-document libraries.
+    \item Quality of generated content ultimately depends on the underlying LLM and the quality of the source material.
+    \item Frontend is intentionally simple; accessibility and internationalization were not primary goals.
+\end{itemize}
+
+\section{Future Work}
+\begin{itemize}
+    \item Persistent vector store (e.g., Chroma or pgvector) and user accounts.
+    \item Streaming responses for better perceived performance.
+    \item Support for additional file formats and multi-modal inputs.
+    \item Fine-tuned or specialized educational models.
+    \item Formal usability study with a larger student cohort.
+\end{itemize}
+
+% =========================================================
+% REFERENCES AND APPENDICES
+% =========================================================
+\chapter*{References}
+\addcontentsline{toc}{chapter}{References}
+
+\begin{enumerate}
+    \item FastAPI Documentation. \url{https://fastapi.tiangolo.com/}
+    \item Groq API Documentation. \url{https://console.groq.com/docs}
+    \item Sentence-Transformers Documentation.
+    \item Unified Process and related software engineering literature (course materials).
+    \item Lehman, M. M. — Laws of Software Evolution.
+    \item Humphrey, W. S. — PSP and TSP literature.
+\end{enumerate}
+
+\end{document}
