@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student AI Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Relative path: works from file://, Live Server and FastAPI -->
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Pinned version instead of @latest so updates can't break the page -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-badge"><i data-lucide="graduation-cap" width="20" height="20"></i></span>
+        Student AI
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="pages/summarizer.html">Summarizer</a></li>
+        <li><a href="pages/tutor.html">AI Tutor</a></li>
+        <li><a href="pages/exam.html">Exam Generator</a></li>
+        <li><a href="pages/question_answer.html">Document Q&amp;A</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+          <i data-lucide="moon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <h1>Your personal study companion</h1>
+    <p>
+      Summarize lectures, get clear explanations, generate practice exams and
+      ask questions about your own notes — all powered by AI that stays focused
+      on your material.
+    </p>
+    <a href="#modules" class="btn btn-primary">
+      <i data-lucide="rocket" width="18" height="18"></i>
+      Get Started
+    </a>
+  </section>
+
+  <div class="container" id="modules">
+    <h2 class="section-title">Four powerful modules</h2>
+    <p class="section-sub">Everything you need for smarter studying</p>
+
+    <div class="module-grid">
+      <article class="module-card">
+        <div class="module-badge teal"><i data-lucide="file-text" width="22" height="22"></i></div>
+        <h3>Lecture Summarizer</h3>
+        <p>Turn long PDFs or notes into clear overviews, key points and important terms in seconds.</p>
+        <a href="pages/summarizer.html" class="btn btn-secondary btn-sm">Open Summarizer →</a>
+      </article>
+
+      <article class="module-card">
+        <div class="module-badge violet"><i data-lucide="graduation-cap" width="22" height="22"></i></div>
+        <h3>AI Tutor</h3>
+        <p>Ask any academic question and get explanations tailored to beginner, intermediate or advanced level.</p>
+        <a href="pages/tutor.html" class="btn btn-secondary btn-sm">Open AI Tutor →</a>
+      </article>
+
+      <article class="module-card">
+        <div class="module-badge amber"><i data-lucide="clipboard-list" width="22" height="22"></i></div>
+        <h3>Exam Question Generator</h3>
+        <p>Create MCQs, short answers, long answers and true/false questions from your lecture material.</p>
+        <a href="pages/exam.html" class="btn btn-secondary btn-sm">Open Exam Generator →</a>
+      </article>
+
+      <article class="module-card">
+        <div class="module-badge pink"><i data-lucide="message-circle-question" width="22" height="22"></i></div>
+        <h3>Document Q&amp;A</h3>
+        <p>Upload a PDF or DOCX and ask questions. Answers come only from your document with source chunks.</p>
+        <a href="pages/question_answer.html" class="btn btn-secondary btn-sm">Open Document Q&amp;A →</a>
+      </article>
+    </div>
+
+    <h2 class="section-title">How it works</h2>
+    <p class="section-sub">Three simple steps</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>Add your material</h4>
+        <p>Paste text or upload a PDF / DOCX lecture note.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>Choose options</h4>
+        <p>Pick length, difficulty, explanation level or question types.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>Get results</h4>
+        <p>Receive AI-powered summaries, answers or exam questions instantly.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>
+      Student AI Assistant · Software Construction and Development<br />
+      Asim Faridoon Khan (23P-3044) · Mohammad Wali (23P-3013)
+    </p>
+  </footer>
+
+  <script src="static/js/script.js"></script>
+  <!-- script.js already calls lucide.createIcons() on DOMContentLoaded,
+       so no inline call is needed (and none can throw if Lucide fails to load). -->
+</body>
+</html>

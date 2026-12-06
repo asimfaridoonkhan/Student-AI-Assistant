@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exam Generator · Student AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="logo">
+        <span class="logo-badge"><i data-lucide="graduation-cap" width="20" height="20"></i></span>
+        Student AI
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="summarizer.html">Summarizer</a></li>
+        <li><a href="tutor.html">AI Tutor</a></li>
+        <li><a href="exam.html" class="active">Exam Generator</a></li>
+        <li><a href="question_answer.html">Document Q&A</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode"><i data-lucide="moon"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="page-header">
+      <h1>
+        <span class="module-badge amber"><i data-lucide="clipboard-list" width="22" height="22"></i></span>
+        Exam Question Generator
+      </h1>
+      <p>Generate practice questions from your lecture notes. Toggle answers on or off.</p>
+    </header>
+
+    <div class="card">
+      <div class="form-group">
+        <label>Upload document (optional)</label>
+        <div class="upload-zone" id="drop-zone">
+          <div class="icon-wrap"><i data-lucide="upload-cloud" width="26" height="26"></i></div>
+          <p>Drag & drop PDF or DOCX, or <strong>browse</strong></p>
+          <input type="file" id="file-input" accept=".pdf,.docx" hidden />
+        </div>
+        <p class="mt-1" id="file-status" style="font-size:0.85rem;color:var(--text-muted)"></p>
+      </div>
+
+      <div class="form-group">
+        <label for="lecture-text">Or paste lecture text</label>
+        <textarea id="lecture-text" placeholder="Paste the material you want questions about…"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Question types</label>
+        <div class="chip-group">
+          <label class="chip"><input type="checkbox" value="mcq" checked /> MCQ</label>
+          <label class="chip"><input type="checkbox" value="short" checked /> Short answer</label>
+          <label class="chip"><input type="checkbox" value="long" /> Long answer</label>
+          <label class="chip"><input type="checkbox" value="true_false" /> True / False</label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="count">Number of questions</label>
+          <input type="number" id="count" min="1" max="20" value="5" />
+        </div>
+        <div class="form-group">
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-generate">
+        <i data-lucide="wand-2" width="18" height="18"></i>
+        Generate Questions
+      </button>
+    </div>
+
+    <div class="card result-panel" id="result-panel">
+      <div class="flex justify-between items-center flex-wrap gap-1">
+        <h2 style="font-size:1.2rem">Question Paper</h2>
+        <div class="flex gap-1 flex-wrap">
+          <button class="btn btn-secondary btn-sm" id="btn-toggle-answers">
+            <i data-lucide="eye" width="16" height="16"></i> Show Answers
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-copy"><i data-lucide="copy" width="16" height="16"></i> Copy</button>
+          <button class="btn btn-secondary btn-sm" id="btn-download"><i data-lucide="download" width="16" height="16"></i> Download</button>
+        </div>
+      </div>
+      <div id="questions-output" class="mt-2"></div>
+    </div>
+  </div>
+
+  <script src="../js/script.js"></script>
+  <script>
+    let currentDocumentId = null;
+    let questions = [];
+    let showAnswers = false;
+
+    setupDropZone("drop-zone", "file-input", async (file) => {
+      const status = document.getElementById("file-status");
+      status.textContent = `Uploading ${file.name}…`;
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await 	api("/extract-text", { method: "POST", body: fd });
+        currentdocumentId = "current";
+        status.textContent = `Uploaded: ${res.filename} (${res.chunk_count} chunks)`;
+        showToast("Document uploaded", "success");
+      } catch (err) {
+        status.textContent = "";
+        showToast(err.message, "error");
+      }
+    });
+
+    function renderQuestions() {
+      const out = document.getElementById("questions-output");
+      out.innerHTML = "";
+      questions.forEach((q, i) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        let opts = "";
+        if (q.options && Array.isArray(q.options)) {
+          opts = "<ul class='options'>" + q.options.map((o, j) =>
+            `<li>${String.fromCharCode(65 + j)}. ${o}</li>`
+          ).join("") + "</ul>";
+        }
+        const ansVisible = showAnswers ? "visible" : "";
+        card.innerHTML = `
+          <div class="q-type">${(q.type || "question").replace("_", " ")}</div>
+          <div class="q-text" style="white-space:pre-wrap">${i + 1}. ${q.question || ""}</div>
+          ${opts}
+          <div class="answer-block ${ansVisible}">
+            <strong>Answer:</strong> ${q.answer || "—"}
+            ${q.explanation ? `<br><em>${q.explanation}</em>` : ""}
+          </div>
+        `;
+        out.appendChild(card);
+      });
+    }
+
+    document.getElementById("btn-generate").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-generate");
+      const text = document.getElementById("lecture-text").value.trim();
+      const types = [...document.querySelectorAll('.chip-group input:checked')].map(c => c.value);
+      const count = parseInt(document.getElementById("count").value, 10) || 5;
+      const difficulty = document.getElementById("difficulty").value;
+
+      if (!text && !currentDocumentId) {
+        showToast("Paste text or upload a document first.", "error");
+        return;
+      }
+      if (!types.length) {
+        showToast("Select at least one question type.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Generating…';
+      try {
+        const body = {
+          text: text || " ",
+          question_types: types,
+          count,
+          difficulty,
+        };
+        if (currentDocumentId) body.document_id = currentDocumentId;
+        const data = await api("/generate-exam", { method: "POST", body });
+        questions = [{ type: "exam", question: data.exam || "" }];
+        document.getElementById("result-panel").classList.add("visible");
+        showAnswers = false;
+        document.getElementById("btn-toggle-answers").innerHTML =
+          '<i data-lucide="eye" width="16" height="16"></i> Show Answers';
+        renderQuestions();
+        lucide.createIcons();
+        showToast(`Generated ${questions.length} questions`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="wand-2" width="18" height="18"></i> Generate Questions';
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById("btn-toggle-answers").addEventListener("click", () => {
+      showAnswers = !showAnswers;
+      const btn = document.getElementById("btn-toggle-answers");
+      btn.innerHTML = showAnswers
+        ? '<i data-lucide="eye-off" width="16" height="16"></i> Hide Answers'
+        : '<i data-lucide="eye" width="16" height="16"></i> Show Answers';
+      renderQuestions();
+      lucide.createIcons();
+    });
+
+    function questionsToText(includeAnswers) {
+      return questions.map((q, i) => {
+        let s = `${i + 1}. [${(q.type || "").toUpperCase()}] ${q.question}\n`;
+        if (q.options) {
+          q.options.forEach((o, j) => { s += `   ${String.fromCharCode(65 + j)}. ${o}\n`; });
+        }
+        if (includeAnswers) {
+          s += `   Answer: ${q.answer || ""}\n`;
+          if (q.explanation) s += `   (${q.explanation})\n`;
+        }
+        return s;
+      }).join("\n");
+    }
+
+    document.getElementById("btn-copy").addEventListener("click", () =>
+      copyText(questionsToText(showAnswers))
+    );
+    document.getElementById("btn-download").addEventListener("click", () =>
+      downloadText("exam-questions.txt", questionsToText(showAnswers))
+    );
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>

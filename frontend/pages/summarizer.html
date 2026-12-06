@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lecture Summarizer · Student AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="logo">
+        <span class="logo-badge"><i data-lucide="graduation-cap" width="20" height="20"></i></span>
+        Student AI
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="summarizer.html" class="active">Summarizer</a></li>
+        <li><a href="tutor.html">AI Tutor</a></li>
+        <li><a href="exam.html">Exam Generator</a></li>
+        <li><a href="question_answer.html">Document Q&A</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode"><i data-lucide="moon"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="page-header">
+      <h1>
+        <span class="module-badge teal"><i data-lucide="file-text" width="22" height="22"></i></span>
+        Lecture Summarizer
+      </h1>
+      <p>Upload a PDF/DOCX or paste lecture text. Choose length and style to get a clear summary.</p>
+    </header>
+
+    <div class="card">
+      <div class="form-group">
+        <label>Upload document (optional)</label>
+        <div class="upload-zone" id="drop-zone">
+          <div class="icon-wrap"><i data-lucide="upload-cloud" width="26" height="26"></i></div>
+          <p>Drag & drop PDF or DOCX here, or <strong>browse</strong></p>
+          <input type="file" id="file-input" accept=".pdf,.docx" hidden />
+        </div>
+        <div class="progress-bar" id="progress"><div class="fill" id="progress-fill"></div></div>
+        <p class="mt-1" id="file-status" style="font-size:0.85rem;color:var(--text-muted)"></p>
+      </div>
+
+      <div class="form-group">
+        <label for="lecture-text">Or paste lecture text</label>
+        <textarea id="lecture-text" placeholder="Paste your lecture notes or transcript here…"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="length">Summary length</label>
+          <select id="length">
+            <option value="short">Short</option>
+            <option value="medium" selected>Medium</option>
+            <option value="detailed">Detailed</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="style">Style</label>
+          <select id="style">
+            <option value="bullet" selected>Bullet points</option>
+            <option value="paragraph">Paragraphs</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-summarize">
+        <i data-lucide="sparkles" width="18" height="18"></i>
+        Generate Summary
+      </button>
+    </div>
+
+    <div class="card result-panel" id="result-panel">
+      <div class="flex justify-between items-center flex-wrap gap-1">
+        <h2 style="font-size:1.2rem">Summary</h2>
+        <div class="flex gap-1">
+          <button class="btn btn-secondary btn-sm" id="btn-copy"><i data-lucide="copy" width="16" height="16"></i> Copy</button>
+          <button class="btn btn-secondary btn-sm" id="btn-download"><i data-lucide="download" width="16" height="16"></i> Download</button>
+        </div>
+      </div>
+      <div class="markdown-body mt-2" id="summary-output"></div>
+    </div>
+  </div>
+
+  <script src="../js/script.js"></script>
+  <script>
+    let currentDocumentId = null;
+    let lastMarkdown = "";
+
+    setupDropZone("drop-zone", "file-input", async (file) => {
+      const status = document.getElementById("file-status");
+      const progress = document.getElementById("progress");
+      const fill = document.getElementById("progress-fill");
+      status.textContent = `Uploading ${file.name}…`;
+      progress.classList.add("visible");
+      fill.style.width = "30%";
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await 	api("/extract-text", { method: "POST", body: fd });
+        fill.style.width = "100%";
+        currentdocumentId = "current";
+        status.textContent = `Uploaded: ${res.filename} (${res.chunk_count} chunks). You can still edit text below or just click Generate.`;
+        // Optionally pull text into textarea is not needed; we use document_id
+        showToast("Document uploaded successfully", "success");
+      } catch (err) {
+        status.textContent = "";
+        showToast(err.message, "error");
+      } finally {
+        setTimeout(() => {
+          progress.classList.remove("visible");
+          fill.style.width = "0%";
+        }, 600);
+      }
+    });
+
+    document.getElementById("btn-summarize").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-summarize");
+      const text = document.getElementById("lecture-text").value.trim();
+      const length = document.getElementById("length").value;
+      const style = document.getElementById("style").value;
+
+      if (!text && !currentDocumentId) {
+        showToast("Paste some text or upload a document first.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Summarizing…';
+      try {
+        const body = { text: text || " ", length, style };
+        if (currentDocumentId) body.document_id = currentDocumentId;
+        const data = await api("/summarize", { method: "POST", body });
+        lastMarkdown = data.summary || "";
+        const panel = document.getElementById("result-panel");
+        panel.classList.add("visible");
+        renderMarkdown(lastMarkdown, document.getElementById("summary-output"));
+        showToast("Summary ready", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" width="18" height="18"></i> Generate Summary';
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", () => copyText(lastMarkdown));
+    document.getElementById("btn-download").addEventListener("click", () =>
+      downloadText("lecture-summary.md", lastMarkdown)
+    );
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>

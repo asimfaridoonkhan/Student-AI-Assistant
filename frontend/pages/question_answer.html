@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Q&A · Student AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="../index.html" class="logo">
+        <span class="logo-badge"><i data-lucide="graduation-cap" width="20" height="20"></i></span>
+        Student AI
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="../index.html">Home</a></li>
+        <li><a href="summarizer.html">Summarizer</a></li>
+        <li><a href="tutor.html">AI Tutor</a></li>
+        <li><a href="exam.html">Exam Generator</a></li>
+        <li><a href="question_answer.html" class="active">Document Q&A</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode"><i data-lucide="moon"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <header class="page-header">
+      <h1>
+        <span class="module-badge pink"><i data-lucide="message-circle-question" width="22" height="22"></i></span>
+        Document Q&A
+      </h1>
+      <p>Upload a document, then ask questions. Answers are grounded only in your file.</p>
+    </header>
+
+    <div class="card">
+      <div class="form-group">
+        <label>Upload document</label>
+        <div class="upload-zone" id="drop-zone">
+          <div class="icon-wrap"><i data-lucide="upload-cloud" width="26" height="26"></i></div>
+          <p>Drag & drop PDF or DOCX here, or <strong>browse</strong></p>
+          <p style="font-size:0.8rem;margin-top:0.35rem">Max 10 MB · Text-based PDFs only (not scanned images)</p>
+          <input type="file" id="file-input" accept=".pdf,.docx" hidden />
+        </div>
+        <div class="progress-bar" id="progress"><div class="fill" id="progress-fill"></div></div>
+        <p class="mt-1" id="file-status" style="font-size:0.85rem;color:var(--text-muted)"></p>
+      </div>
+    </div>
+
+    <div class="card mt-2" style="padding:0; overflow:hidden" id="chat-card">
+      <div class="chat-layout">
+        <div class="chat-messages" id="messages">
+          <div class="msg assistant">
+            <div class="meta">Document Q&A</div>
+            <div>Upload a document above, then ask a question about its content. I will answer only from the retrieved passages and show the source chunks.</div>
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" id="question-input" placeholder="Ask a question about the document…" aria-label="Question" disabled />
+          <button class="btn btn-primary" id="btn-send" aria-label="Send" disabled>
+            <i data-lucide="send" width="18" height="18"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/script.js"></script>
+  <script>
+    let documentId = null;
+    const messagesEl = document.getElementById("messages");
+
+    function setChatEnabled(on) {
+      document.getElementById("question-input").disabled = !on;
+      document.getElementById("btn-send").disabled = !on;
+    }
+
+    function appendUser(text) {
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.innerHTML = `<div class="meta">You</div><div>${text}</div>`;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function appendAssistant(answer, sources) {
+      const div = document.createElement("div");
+      div.className = "msg assistant";
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = "Document Q&A";
+      div.appendChild(meta);
+      const body = document.createElement("div");
+      body.className = "markdown-body";
+      renderMarkdown(answer, body);
+      div.appendChild(body);
+
+      if (sources && sources.length) {
+        const details = document.createElement("details");
+        details.className = "sources";
+        details.innerHTML = `<summary>Show source chunks (${sources.length})</summary>`;
+        sources.forEach((s, i) => {
+          const chunk = document.createElement("div");
+          chunk.className = "source-chunk";
+          const page = s.page_number ? ` · page ${s.page_number}` : "";
+          chunk.innerHTML = `<strong>Source ${i + 1}${page}</strong> (score ${s.score})<br>${s.text}`;
+          details.appendChild(chunk);
+        });
+        div.appendChild(details);
+      }
+
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function showTyping() {
+      const div = document.createElement("div");
+      div.className = "msg assistant";
+      div.id = "typing-indicator";
+      div.innerHTML = '<div class="meta">Document Q&A</div><div class="typing"><span></span><span></span><span></span></div>';
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    function hideTyping() {
+      document.getElementById("typing-indicator")?.remove();
+    }
+
+    setupDropZone("drop-zone", "file-input", async (file) => {
+      const status = document.getElementById("file-status");
+      const progress = document.getElementById("progress");
+      const fill = document.getElementById("progress-fill");
+      status.textContent = `Processing ${file.name}…`;
+      progress.classList.add("visible");
+      fill.style.width = "40%";
+      setChatEnabled(false);
+      try {
+        const fd = new FormData();
+        fd.append("file", file);
+        const res = await api("/upload-document", { method: "POST", body: fd });
+        fill.style.width = "100%";
+        documentId = "current";
+        status.textContent = `Ready: ${file.name} · ${res.number_of_chunks} chunks indexed`;
+        setChatEnabled(true);
+        showToast("Document indexed. You can ask questions now.", "success");
+      } catch (err) {
+        status.textContent = "";
+        showToast(err.message, "error");
+      } finally {
+        setTimeout(() => {
+          progress.classList.remove("visible");
+          fill.style.width = "0%";
+        }, 500);
+      }
+    });
+
+    async function ask() {
+      const input = document.getElementById("question-input");
+      const q = input.value.trim();
+      if (!q || !documentId) return;
+      const btn = document.getElementById("btn-send");
+      appendUser(q);
+      input.value = "";
+      btn.disabled = true;
+      showTyping();
+      try {
+        const data = await api("/ask-question", {
+          method: "POST",
+          body: { document_id: documentId, question: q },
+        });
+        hideTyping();
+        appendAssistant(data.answer, data.sources);
+      } catch (err) {
+        hideTyping();
+        appendAssistant(`Error: ${err.message}`, []);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("btn-send").addEventListener("click", ask);
+    document.getElementById("question-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        ask();
+      }
+    });
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>
