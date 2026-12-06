@@ -73,19 +73,21 @@ student-AI_Assistant/
 ### 1. Setup Backend
 
 ```bash
-# Go to Backend folder
+# 1. Go to Backend folder
 cd Backend
 
-# Create virtual environment (recommended)
+# 2. Create virtual environment (recommended)
 python -m venv venv
 
-# Activate virtual environment
+# 3. Activate virtual environment
 # Windows:
-venv\Scripts\activate
+.venv\Scripts\activate
+
 # macOS / Linux:
 source venv/bin/activate
 
-# Install dependencies
+# 4. Install dependencies
+python.exe -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
@@ -109,7 +111,7 @@ Backend will run at: **http://127.0.0.1:8000**
 
 Open a **new terminal** and go to the frontend folder:
 
-```bash
+```1. bash
 cd frontend
 ```
 
@@ -117,7 +119,7 @@ cd frontend
 Right-click `index.html` → Open with Live Server  
 (It usually opens at http://127.0.0.1:5500)
 
-**Option B – Simple Python server**
+**2. Option B – Simple Python server**
 ```bash
 python -m http.server 5500
 ```
