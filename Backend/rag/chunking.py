@@ -1,5 +1,5 @@
 
-def split_into_chunks(text, chunk_size=500, overlap=100):
+def split_into_chunks(text, chunk_size=1000, overlap=100):
 
     if chunk_size <= 0:
         raise ValueError("Chunk size must be positive.")
