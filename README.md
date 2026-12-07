@@ -77,7 +77,7 @@ student-AI_Assistant/
 cd Backend
 
 # 2. Create virtual environment (recommended)
-python -m venv venv
+python -m venv .venv
 
 # 3. Activate virtual environment
 # Windows:
