@@ -28,4 +28,11 @@ def generate_response(prompt, system_prompt=None):
         messages=messages
     )
 
-    return response.choices[0].message.content
+    if not response.choices:
+        raise RuntimeError("The AI provider returned no response choices.")
+
+    content = response.choices[0].message.content
+    if not content or not content.strip():
+        raise RuntimeError("The AI provider returned an empty response.")
+
+    return content.strip()

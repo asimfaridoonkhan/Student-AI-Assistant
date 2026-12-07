@@ -87,7 +87,12 @@
     function appendUser(text) {
       const div = document.createElement("div");
       div.className = "msg user";
-      div.innerHTML = `<div class="meta">You</div><div>${text}</div>`;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = "You";
+      const body = document.createElement("div");
+      body.textContent = text;
+      div.append(meta, body);
       messagesEl.appendChild(div);
       messagesEl.scrollTop = messagesEl.scrollHeight;
     }
@@ -111,8 +116,11 @@
         sources.forEach((s, i) => {
           const chunk = document.createElement("div");
           chunk.className = "source-chunk";
-          const page = s.page_number ? ` · page ${s.page_number}` : "";
-          chunk.innerHTML = `<strong>Source ${i + 1}${page}</strong> (score ${s.score})<br>${s.text}`;
+          const label = document.createElement("strong");
+          label.textContent = `Source ${i + 1}${s.page_number ? ` · page ${s.page_number}` : ""}`;
+          const text = document.createElement("div");
+          text.textContent = s.text || "";
+          chunk.append(label, text);
           details.appendChild(chunk);
         });
         div.appendChild(details);
@@ -148,9 +156,26 @@
         const res = await api("/upload-document", { method: "POST", body: fd });
         fill.style.width = "100%";
         documentId = "current";
-        status.textContent = `Ready: ${file.name} · ${res.number_of_chunks} chunks indexed`;
-        setChatEnabled(true);
-        showToast("Document indexed. You can ask questions now.", "success");
+        status.textContent = `Indexed ${file.name} · generating an overview…`;
+        showToast("Document indexed. Generating an overview…", "success");
+
+        showTyping();
+        try {
+          const overview = await api("/ask-question", {
+            method: "POST",
+            body: {
+              document_id: documentId,
+              question: "Summarize the document's main topic and key points using only its content.",
+            },
+          });
+          appendAssistant(overview.answer, overview.sources);
+        } catch (err) {
+          appendAssistant(`The document was uploaded, but its overview could not be generated: ${err.message}`, []);
+        } finally {
+          hideTyping();
+          status.textContent = `Ready: ${file.name} · ${res.number_of_chunks} chunks indexed`;
+          setChatEnabled(true);
+        }
       } catch (err) {
         status.textContent = "";
         showToast(err.message, "error");

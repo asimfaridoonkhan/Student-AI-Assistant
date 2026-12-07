@@ -1,7 +1,8 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pathlib import Path
+from typing import Literal
 import tempfile
 import os
 
@@ -41,6 +42,8 @@ document_embeddings = None
 
 class TextRequest(BaseModel):
     text: str
+    length: Literal["short", "medium", "detailed"] = "medium"
+    style: Literal["bullet", "paragraph"] = "bullet"
 
 
 class TutorRequest(BaseModel):
@@ -51,8 +54,11 @@ class TutorRequest(BaseModel):
 
 class ExamRequest(BaseModel):
     text: str
-    number_of_questions: int = 10
-    difficulty: str = "medium"
+    number_of_questions: int = Field(default=10, ge=1, le=20)
+    difficulty: Literal["easy", "medium", "hard"] = "medium"
+    question_types: list[
+        Literal["mcq", "short", "long", "true_false"]
+    ] = Field(default_factory=lambda: ["mcq", "short"])
 
 
 class QuestionRequest(BaseModel):
@@ -72,9 +78,16 @@ def home():
 def summarize(request: TextRequest):
 
     try:
-        result = summarize_text(request.text)
+        result = summarize_text(
+            request.text,
+            request.length,
+            request.style
+        )
 
         return {"summary": result}
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))
@@ -101,7 +114,8 @@ def exam(request: ExamRequest):
         result = generate_exam(
             request.text,
             request.number_of_questions,
-            request.difficulty
+            request.difficulty,
+            request.question_types
         )
 
         return {"exam": result}
@@ -239,6 +253,12 @@ def ask_question(request: QuestionRequest):
             detail="Please upload a document first."
         )
 
+    if not request.question.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty."
+        )
+
     try:
         relevant_chunks = retrieve_relevant_chunks(
             request.question,
@@ -257,7 +277,8 @@ def ask_question(request: QuestionRequest):
         return {
             "question": request.question,
             "answer": result,
-            "retrieved_chunks": len(relevant_chunks)
+            "retrieved_chunks": len(relevant_chunks),
+            "sources": [{"text": chunk} for chunk in relevant_chunks]
         }
 
     except Exception as error:

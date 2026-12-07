@@ -1,7 +1,12 @@
 from llm_service import generate_response
 
 
-def generate_exam(text, number_of_questions=10, difficulty="medium"):
+def generate_exam(
+    text,
+    number_of_questions=10,
+    difficulty="medium",
+    question_types=None
+):
 
     if not text.strip():
         raise ValueError("Lecture text cannot be empty.")
@@ -12,20 +17,49 @@ def generate_exam(text, number_of_questions=10, difficulty="medium"):
     if difficulty not in ["easy", "medium", "hard"]:
         raise ValueError("Invalid difficulty level.")
 
+    available_types = {
+        "mcq": "multiple-choice",
+        "short": "short-answer",
+        "long": "long-answer",
+        "true_false": "true/false",
+    }
+    if question_types is None:
+        question_types = ["mcq", "short"]
+    if not question_types:
+        raise ValueError("Select at least one question type.")
+
+    invalid_types = [
+        question_type
+        for question_type in question_types
+        if question_type not in available_types
+    ]
+    if invalid_types:
+        raise ValueError(
+            "Invalid question type(s): " + ", ".join(invalid_types)
+        )
+
+    requested_types = "\n".join(
+        f"- {available_types[question_type]}"
+        for question_type in question_types
+    )
+
     system_prompt = f"""
     You are a university examination question generator.
 
-    Generate {number_of_questions} questions
-    based on the provided lecture material.
+    Generate exactly {number_of_questions} questions based on the provided lecture material.
 
     Difficulty level: {difficulty}
 
-    Include a suitable mixture of:
-    1. Multiple-choice questions
-    2. Short-answer questions
-    3. Conceptual questions
+    Use only these selected question types:
+    {requested_types}
+    Distribute the questions as evenly as possible across the selected types.
 
-    Provide answers in a separate answer key at the end.
+    Format the output using these exact headings:
+    ## Questions
+    ## Answer Key
+
+    Number every question and label its type. Include answer choices for multiple-choice questions.
+    Put all answers and brief explanations under the Answer Key heading only.
 
     Only use information supported by the lecture material.
     """

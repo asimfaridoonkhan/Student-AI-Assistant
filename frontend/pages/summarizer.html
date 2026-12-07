@@ -97,7 +97,6 @@
 
   <script src="../js/script.js"></script>
   <script>
-    let currentDocumentId = null;
     let lastMarkdown = "";
 
     setupDropZone("drop-zone", "file-input", async (file) => {
@@ -110,11 +109,10 @@
       try {
         const fd = new FormData();
         fd.append("file", file);
-        const res = await 	api("/extract-text", { method: "POST", body: fd });
+        const res = await api("/extract-text", { method: "POST", body: fd });
         fill.style.width = "100%";
-        currentdocumentId = "current";
-        status.textContent = `Uploaded: ${res.filename} (${res.chunk_count} chunks). You can still edit text below or just click Generate.`;
-        // Optionally pull text into textarea is not needed; we use document_id
+        document.getElementById("lecture-text").value = res.text;
+        status.textContent = `Uploaded: ${res.filename} (${res.text.length} characters extracted). You can edit the text below or click Generate.`;
         showToast("Document uploaded successfully", "success");
       } catch (err) {
         status.textContent = "";
@@ -133,7 +131,7 @@
       const length = document.getElementById("length").value;
       const style = document.getElementById("style").value;
 
-      if (!text && !currentDocumentId) {
+      if (!text) {
         showToast("Paste some text or upload a document first.", "error");
         return;
       }
@@ -141,9 +139,11 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner"></span> Summarizing…';
       try {
-        const body = { text: text || " ", length, style };
-        if (currentDocumentId) body.document_id = currentDocumentId;
+        const body = { text, length, style };
         const data = await api("/summarize", { method: "POST", body });
+        if (!data.summary || !data.summary.trim()) {
+          throw new Error("The AI returned an empty summary.");
+        }
         lastMarkdown = data.summary || "";
         const panel = document.getElementById("result-panel");
         panel.classList.add("visible");
