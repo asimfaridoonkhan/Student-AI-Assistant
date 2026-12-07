@@ -1,15 +1,11 @@
 
-from importlib import import_module
+import fitz
+from docx import Document
 from pathlib import Path
 
 
 def extract_pdf_text(file_path):
     text = ""
-
-    try:
-        fitz = import_module("fitz")
-    except ModuleNotFoundError as error:
-        raise RuntimeError("PDF support requires the 'PyMuPDF' package.") from error
 
     with fitz.open(file_path) as pdf:
         for page in pdf:
@@ -19,11 +15,6 @@ def extract_pdf_text(file_path):
 
 
 def extract_docx_text(file_path):
-    try:
-        Document = import_module("docx").Document
-    except ModuleNotFoundError as error:
-        raise RuntimeError("DOCX support requires the 'python-docx' package.") from error
-
     document = Document(file_path)
 
     text = ""
